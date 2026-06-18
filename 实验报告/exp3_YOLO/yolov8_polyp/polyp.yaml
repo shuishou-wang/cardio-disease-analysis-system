@@ -1,0 +1,7 @@
+names:
+- polyp
+nc: 1
+path: "E:\\\u533B\u5B66\u7CFB\u7EDF\u8BBE\u8BA1\\\u5B9E\u8BAD111\\\u5B9E\u9A8C\u62A5\
+  \u544A\\exp3_YOLO\\yolov8_polyp"
+train: train/images
+val: val/images

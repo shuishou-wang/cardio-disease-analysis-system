@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}心内科疾病分析系统{% endblock %}</title>
+    <meta name="csrf-token" content="{{ csrf_token() if csrf_token is defined else '' }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <a href="#main-content" class="skip-link">跳转到主内容</a>
+    <!-- Sidebar -->
+    <aside class="sidebar" role="navigation" aria-label="主导航">
+        <div class="sidebar-header">
+            <i class="fas fa-heartbeat logo-icon"></i>
+            <span class="system-title">心内科疾病分析系统</span>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-title">主要功能</div>
+            <a href="{{ url_for('dashboard.dashboard') }}" class="{{ 'active' if request.endpoint and 'dashboard' in request.endpoint }}">
+                <i class="fas fa-tachometer-alt"></i><span>仪表盘</span>
+            </a>
+            <a href="{{ url_for('patients.patient_list') }}" class="{{ 'active' if request.endpoint and 'patient' in request.endpoint }}">
+                <i class="fas fa-user-injured"></i><span>患者管理</span>
+            </a>
+            <a href="{{ url_for('indicators.indicator_list') }}" class="{{ 'active' if request.endpoint and 'indicator' in request.endpoint }}">
+                <i class="fas fa-clipboard-list"></i><span>诊疗指标</span>
+            </a>
+            <a href="{{ url_for('diagnosis.diagnosis_list') }}" class="{{ 'active' if request.endpoint and 'diagnosis' in request.endpoint }}">
+                <i class="fas fa-stethoscope"></i><span>疾病诊断</span>
+            </a>
+            <div class="nav-section-title">数据分析</div>
+            <a href="{{ url_for('analysis.analysis_page') }}" class="{{ 'active' if request.endpoint and 'analysis' in request.endpoint }}">
+                <i class="fas fa-chart-bar"></i><span>数据分析</span>
+            </a>
+            <a href="{{ url_for('prediction.prediction_page') }}" class="{{ 'active' if request.endpoint and 'prediction' in request.endpoint }}">
+                <i class="fas fa-robot"></i><span>风险预测</span>
+            </a>
+            <a href="{{ url_for('prediction.model_report') }}" class="{{ 'active' if request.endpoint == 'prediction.model_report' }}">
+                <i class="fas fa-chart-line"></i><span>模型评估</span>
+            </a>
+            <div class="nav-section-title">系统管理</div>
+            <a href="{{ url_for('data_import.import_page') }}" class="{{ 'active' if request.endpoint and 'import' in request.endpoint }}">
+                <i class="fas fa-file-import"></i><span>数据导入</span>
+            </a>
+            {% if current_user.is_authenticated and current_user.role == 'admin' %}
+            <a href="{{ url_for('users.user_list') }}" class="{{ 'active' if request.endpoint and 'user' in request.endpoint }}">
+                <i class="fas fa-users-cog"></i><span>用户管理</span>
+            </a>
+            {% endif %}
+        </nav>
+        <div class="sidebar-footer">
+            &copy; 2026 心内科疾病分析系统
+        </div>
+    </aside>
+
+    <!-- Sidebar overlay (mobile) -->
+    <div class="sidebar-overlay"></div>
+
+    <!-- Top Bar -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+            <div class="breadcrumb">
+                <a href="{{ url_for('dashboard.dashboard') }}">首页</a>
+                <span class="separator">/</span>
+                <span class="current">{% block breadcrumb %}仪表盘{% endblock %}</span>
+            </div>
+        </div>
+        <div class="topbar-right">
+            {% if current_user.is_authenticated %}
+            <div class="topbar-user">
+                <div class="user-avatar">{{ current_user.username[0]|upper }}</div>
+                <div class="user-info">
+                    <span class="user-name">{{ current_user.username }}</span>
+                    <span class="user-role">
+                        {% if current_user.role == 'admin' %}管理员
+                        {% elif current_user.role == 'doctor' %}医生
+                        {% else %}普通用户{% endif %}
+                    </span>
+                </div>
+            </div>
+            <a href="{{ url_for('auth.logout') }}" class="logout-link" title="退出登录">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <main class="main-content" id="main-content" role="main">
+            {% block content %}{% endblock %}
+        </main>
+        <footer class="footer">
+            &copy; 2026 心内科疾病分析系统 - 仅供教学实训使用
+        </footer>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-messages">
+        {% for category, message in messages %}
+        <div class="flash-message {{ category }}">
+            <i class="fas {% if category == 'success' %}fa-check-circle{% elif category == 'error' %}fa-exclamation-circle{% elif category == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}"></i>
+            <span>{{ message }}</span>
+            <button class="flash-close">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

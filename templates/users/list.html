@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}用户管理 - 心内科疾病分析系统{% endblock %}
+{% block breadcrumb %}用户管理{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-users-cog"></i> 用户管理</h1>
+    <a href="{{ url_for('users.add_user') }}" class="btn btn-primary">
+        <i class="fas fa-user-plus"></i> 新增用户
+    </a>
+</div>
+
+<div class="card">
+    {% if users and users|length > 0 %}
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>用户名</th>
+                    <th>角色</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td class="mono">{{ u.id }}</td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div class="user-avatar" style="width:28px;height:28px;font-size:11px;">{{ u.username[0]|upper }}</div>
+                            {{ u.username }}
+                        </div>
+                    </td>
+                    <td>
+                        {% if u.role == 'admin' %}
+                        <span class="badge badge-red">管理员</span>
+                        {% elif u.role == 'doctor' %}
+                        <span class="badge badge-blue">医生</span>
+                        {% else %}
+                        <span class="badge badge-gray">普通用户</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ u.created_at.strftime('%Y-%m-%d %H:%M') if u.created_at else '-' }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('users.edit_user', id=u.id) }}" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-edit"></i> 编辑
+                        </a>
+                        {% if u.id != current_user.id %}
+                        <form method="POST" action="{{ url_for('users.delete_user', id=u.id) }}" style="display:inline">
+                            <button type="submit" class="btn btn-sm btn-danger" data-confirm-delete="确定要删除用户「{{ u.username }}」吗？">
+                                <i class="fas fa-trash-alt"></i> 删除
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-users"></i>
+        <h3>暂无用户数据</h3>
+        <p>请添加新用户</p>
+        <a href="{{ url_for('users.add_user') }}" class="btn btn-primary">
+            <i class="fas fa-user-plus"></i> 新增用户
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

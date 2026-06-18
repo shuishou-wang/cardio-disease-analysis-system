@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}新增患者 - 心内科疾病分析系统{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('patients.patient_list') }}">患者管理</a> / 新增患者{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-user-plus"></i> 新增患者</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('patients.add_patient') }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="name">姓名 <span class="required">*</span></label>
+                    <input type="text" id="name" name="name" class="form-control" placeholder="请输入患者姓名" required>
+                </div>
+                <div class="form-group">
+                    <label for="gender">性别 <span class="required">*</span></label>
+                    <select id="gender" name="gender" class="form-control" required>
+                        <option value="">请选择</option>
+                        <option value="1">男</option>
+                        <option value="0">女</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="age">年龄 <span class="required">*</span></label>
+                    <input type="number" id="age" name="age" class="form-control" placeholder="请输入年龄" min="0" max="150" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">联系电话</label>
+                    <input type="text" id="phone" name="phone" class="form-control" placeholder="请输入联系电话">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="admission_date">入院日期</label>
+                    <input type="date" id="admission_date" name="admission_date" class="form-control">
+                </div>
+                <div class="form-group"></div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> 保存
+                </button>
+                <a href="{{ url_for('patients.patient_list') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> 取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

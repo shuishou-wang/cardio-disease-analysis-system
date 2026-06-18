@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}疾病诊断 - 心内科疾病分析系统{% endblock %}
+{% block breadcrumb %}疾病诊断{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-stethoscope"></i> 疾病诊断</h1>
+    <a href="{{ url_for('diagnosis.add_diagnosis') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> 新增诊断
+    </a>
+</div>
+
+<div class="card">
+    {% if records and records|length > 0 %}
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>患者姓名</th>
+                    <th>疾病类型</th>
+                    <th>诊断日期</th>
+                    <th>病情程度</th>
+                    <th>治疗方案</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for diag, patient in records %}
+                <tr>
+                    <td class="mono">{{ diag.id }}</td>
+                    <td>{{ patient.name }}</td>
+                    <td>
+                        {% if diag.disease_type == '高血压' %}
+                        <span class="badge badge-red">{{ diag.disease_type }}</span>
+                        {% elif diag.disease_type == '冠心病' %}
+                        <span class="badge badge-orange">{{ diag.disease_type }}</span>
+                        {% elif diag.disease_type == '心律失常' %}
+                        <span class="badge badge-purple">{{ diag.disease_type }}</span>
+                        {% else %}
+                        <span class="badge badge-gray">{{ diag.disease_type }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ diag.diagnosis_date.strftime('%Y-%m-%d') if diag.diagnosis_date else '-' }}</td>
+                    <td>
+                        {% if diag.severity == '轻度' %}
+                        <span class="badge badge-green">{{ diag.severity }}</span>
+                        {% elif diag.severity == '中度' %}
+                        <span class="badge badge-orange">{{ diag.severity }}</span>
+                        {% elif diag.severity == '重度' %}
+                        <span class="badge badge-red">{{ diag.severity }}</span>
+                        {% else %}
+                        <span class="badge badge-gray">{{ diag.severity or '-' }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ (diag.treatment_plan[:30] + '...') if diag.treatment_plan and diag.treatment_plan|length > 30 else (diag.treatment_plan or '-') }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('diagnosis.edit_diagnosis', id=diag.id) }}" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-edit"></i> 编辑
+                        </a>
+                        <form method="POST" action="{{ url_for('diagnosis.delete_diagnosis', id=diag.id) }}" style="display:inline">
+                            <button type="submit" class="btn btn-sm btn-danger" data-confirm-delete="确定要删除该诊断记录吗？">
+                                <i class="fas fa-trash-alt"></i> 删除
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if pagination and pagination.pages > 1 %}
+    <div class="card-footer">
+        <div class="pagination">
+            {% if pagination.has_prev %}
+            <a href="{{ url_for('diagnosis.diagnosis_list', page=pagination.prev_num) }}"><i class="fas fa-chevron-left"></i></a>
+            {% else %}
+            <span class="disabled"><i class="fas fa-chevron-left"></i></span>
+            {% endif %}
+            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if page_num == pagination.page %}
+                    <span class="active">{{ page_num }}</span>
+                    {% else %}
+                    <a href="{{ url_for('diagnosis.diagnosis_list', page=page_num) }}">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                <span>...</span>
+                {% endif %}
+            {% endfor %}
+            {% if pagination.has_next %}
+            <a href="{{ url_for('diagnosis.diagnosis_list', page=pagination.next_num) }}"><i class="fas fa-chevron-right"></i></a>
+            {% else %}
+            <span class="disabled"><i class="fas fa-chevron-right"></i></span>
+            {% endif %}
+        </div>
+        <div class="pagination-info">共 {{ pagination.total }} 条记录，第 {{ pagination.page }}/{{ pagination.pages }} 页</div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-stethoscope"></i>
+        <h3>暂无诊断记录</h3>
+        <p>请添加新的疾病诊断记录</p>
+        <a href="{{ url_for('diagnosis.add_diagnosis') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> 新增诊断
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

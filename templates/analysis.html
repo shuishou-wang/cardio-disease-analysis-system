@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}数据分析 - 心内科疾病分析系统{% endblock %}
+{% block breadcrumb %}数据分析{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-chart-bar"></i> 数据分析</h1>
+</div>
+
+<!-- 2x2 Grid Charts -->
+<div class="charts-grid">
+    <div class="chart-card">
+        <div class="chart-header"><i class="fas fa-chart-bar"></i> 疾病分布柱状图</div>
+        <div class="chart-body">
+            <div class="skeleton skeleton-chart"></div><div id="diseaseChart" class="echarts-container" style="display:none;"></div>
+        </div>
+    </div>
+    <div class="chart-card">
+        <div class="chart-header"><i class="fas fa-chart-pie"></i> 性别占比饼图</div>
+        <div class="chart-body">
+            <div class="skeleton skeleton-chart"></div><div id="genderChart" class="echarts-container" style="display:none;"></div>
+        </div>
+    </div>
+    <div class="chart-card">
+        <div class="chart-header"><i class="fas fa-chart-pie"></i> 年龄分布饼图</div>
+        <div class="chart-body">
+            <div class="skeleton skeleton-chart"></div><div id="ageChart" class="echarts-container" style="display:none;"></div>
+        </div>
+    </div>
+    <div class="chart-card">
+        <div class="chart-header"><i class="fas fa-chart-pie"></i> 病情程度饼图</div>
+        <div class="chart-body">
+            <div class="skeleton skeleton-chart"></div><div id="severityChart" class="echarts-container" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Full-width Charts -->
+<div class="charts-grid" style="grid-template-columns: 1fr;">
+    <div class="chart-card">
+        <div class="chart-header"><i class="fas fa-braille"></i> 血压-年龄散点图</div>
+        <div class="chart-body">
+            <div class="skeleton skeleton-chart"></div><div id="bpAgeChart" class="echarts-container" style="display:none;"></div>
+        </div>
+    </div>
+    <div class="chart-card">
+        <div class="chart-header"><i class="fas fa-chart-bar"></i> 胆固醇分布柱状图</div>
+        <div class="chart-body">
+            <div class="skeleton skeleton-chart"></div><div id="cholesterolChart" class="echarts-container" style="display:none;"></div>
+        </div>
+    </div>
+    <div class="chart-card">
+        <div class="chart-header"><i class="fas fa-chart-line"></i> 指标与疾病相关性折线图</div>
+        <div class="chart-body"><div class="skeleton skeleton-chart"></div><div id="correlationChart" class="echarts-container" style="display:none;"></div></div>
+    </div>
+</div>
+
+<div class="card" style="margin-top:20px;">
+    <div class="card-header"><h3><i class="fas fa-lightbulb"></i> 临床数据分析结论</h3></div>
+    <div style="padding:20px;line-height:1.8;color:#4a5568;">
+        <p><strong>1. 疾病分布：</strong>心内科患者中高血压、冠心病、心律失常均有较高发病率，心律失常占比最大，需加强心电图监测。</p>
+        <p><strong>2. 性别差异：</strong>男性患者比例高于女性，男性心血管疾病风险更高，需重点关注。</p>
+        <p><strong>3. 年龄特征：</strong>患者主要集中在41-60岁中老年群体，建议加强该人群定期体检。</p>
+        <p><strong>4. 血压与年龄：</strong>收缩压随年龄增长呈上升趋势，高血压患者聚集在高龄段。</p>
+        <p><strong>5. 胆固醇水平：</strong>部分患者胆固醇偏高（>240mg/dL），高胆固醇是冠心病重要危险因素。</p>
+        <p><strong>6. 指标相关性：</strong>患病组在收缩压、ST段压低等指标上均值偏高，可作为风险评估参考。</p>
+        <p><strong>7. 综合建议：</strong>建议对中老年男性加强血压、血脂、心电图定期监测，早期干预心血管风险。</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

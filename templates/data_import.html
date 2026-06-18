@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}数据导入 - 心内科疾病分析系统{% endblock %}
+{% block breadcrumb %}数据导入{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-file-import"></i> 数据导入</h1>
+    <a href="{{ url_for("data_import.backup_database") }}" class="btn btn-warning" onclick="return confirm('确定要备份数据库吗？')">
+        <i class="fas fa-download"></i> 备份数据库
+    </a>
+</div>
+
+<div class="import-cards">
+    <!-- Import Built-in Dataset -->
+    <div class="import-card">
+        <div class="import-icon"><i class="fas fa-database"></i></div>
+        <h3>导入内置数据集</h3>
+        <p>导入系统内置的 heart.csv 和 UCI 心脏病数据集，快速填充测试数据。</p>
+        <form method="POST" action="{{ url_for('data_import.import_heart_csv') }}">
+            <button type="submit" class="btn btn-primary" data-confirm-delete="确定要导入内置数据集吗？这将向数据库中添加大量记录。">
+                <i class="fas fa-download"></i> 导入内置数据
+            </button>
+        </form>
+    </div>
+
+    <!-- Upload CSV -->
+    <div class="import-card">
+        <div class="import-icon"><i class="fas fa-file-csv"></i></div>
+        <h3>上传CSV文件</h3>
+        <p>上传 CSV 格式的数据文件，系统将自动解析并导入数据库。支持 UTF-8 和 GBK 编码。</p>
+        <form method="POST" action="{{ url_for('data_import.upload_csv') }}" enctype="multipart/form-data">
+            <div class="form-group">
+                <input type="file" name="file" accept=".csv" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-upload"></i> 上传CSV
+            </button>
+        </form>
+    </div>
+
+    <!-- Upload Excel -->
+    <div class="import-card">
+        <div class="import-icon"><i class="fas fa-file-excel"></i></div>
+        <h3>上传Excel文件</h3>
+        <p>上传 Excel (.xlsx) 格式的数据文件，系统将自动解析并导入数据库。</p>
+        <form method="POST" action="{{ url_for('data_import.upload_excel') }}" enctype="multipart/form-data">
+            <div class="form-group">
+                <input type="file" name="file" accept=".xlsx,.xls" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-upload"></i> 上传Excel
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Import Tips -->
+<div class="card mt-3">
+    <div class="card-header">
+        <h3><i class="fas fa-lightbulb"></i> 导入说明</h3>
+    </div>
+    <div class="card-body" style="font-size: 13px; color: #718096; line-height: 1.8;">
+        <p><strong>CSV/Excel文件格式要求：</strong></p>
+        <ul style="margin-left: 20px; margin-top: 8px;">
+            <li>文件第一行为列标题</li>
+            <li>患者数据需包含：姓名、性别（男/女 或 1/0）、年龄</li>
+            <li>诊断数据需包含：患者ID、疾病类型、诊断日期</li>
+            <li>指标数据需包含：患者ID及各项检查指标</li>
+        </ul>
+        <p style="margin-top: 12px;"><strong>注意事项：</strong></p>
+        <ul style="margin-left: 20px; margin-top: 8px;">
+            <li>单个文件大小不超过 16MB</li>
+            <li>导入过程中请勿关闭页面</li>
+            <li>重复数据将被跳过</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

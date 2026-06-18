@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}患者管理 - 心内科疾病分析系统{% endblock %}
+{% block breadcrumb %}患者管理{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-user-injured"></i> 患者管理</h1>
+    <div style="display:flex;gap:10px;">
+        <a href="{{ url_for('patients.export_patients', name=name, age_min=age_min, age_max=age_max) }}" class="btn btn-success">
+            <i class="fas fa-download"></i> 导出CSV
+        </a>
+        <a href="{{ url_for('patients.add_patient') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> 新增患者
+        </a>
+    </div>
+</div>
+
+<!-- Search Bar -->
+<div class="search-bar">
+    <div class="form-group">
+        <label>姓名</label>
+        <input type="text" id="searchName" class="form-control" placeholder="搜索姓名" value="{{ name or '' }}">
+    </div>
+    <div class="form-group">
+        <label>年龄(最小)</label>
+        <input type="number" id="searchAgeMin" class="form-control" placeholder="最小年龄" value="{{ age_min or '' }}">
+    </div>
+    <div class="form-group">
+        <label>年龄(最大)</label>
+        <input type="number" id="searchAgeMax" class="form-control" placeholder="最大年龄" value="{{ age_max or '' }}">
+    </div>
+    <div class="form-group">
+        <label>疾病类型</label>
+        <select id="searchDisease" class="form-control">
+            <option value="">全部</option>
+            <option value="高血压">高血压</option>
+            <option value="冠心病">冠心病</option>
+            <option value="心律失常">心律失常</option>
+        </select>
+    </div>
+    <button class="btn btn-primary" onclick="doSearch()">
+        <i class="fas fa-search"></i> 搜索
+    </button>
+    <button class="btn btn-secondary" onclick="clearSearch()">
+        <i class="fas fa-undo"></i> 重置
+    </button>
+</div>
+
+<!-- Data Table -->
+<div class="card">
+    {% if patients and patients|length > 0 %}
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>姓名</th>
+                    <th>性别</th>
+                    <th>年龄</th>
+                    <th>联系电话</th>
+                    <th>入院日期</th>
+                    <th>疾病诊断</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in patients %}
+                <tr>
+                    <td class="mono">{{ p.id }}</td>
+                    <td>{{ p.name }}</td>
+                    <td>
+                        {% if p.gender == 1 %}
+                        <span class="badge badge-blue">男</span>
+                        {% else %}
+                        <span class="badge badge-red">女</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ p.age }}</td>
+                    <td><span class="phone-masked" data-phone="{{ p.phone or '' }}">{% if p.phone %}{{ p.phone[:3] }}****{{ p.phone[-4:] }}{% else %}-{% endif %}</span></td>
+                    <td>{{ p.admission_date.strftime('%Y-%m-%d') if p.admission_date else '-' }}</td>
+                    <td>
+                        {% if diagnoses and p.id in diagnoses %}
+                            {% for d in diagnoses[p.id] %}
+                                <span class="badge badge-orange">{{ d }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span style="color:#999;">无</span>
+                        {% endif %}
+                    </td>
+                    <td class="actions">
+                        <a href="{{ url_for('patients.patient_detail', id=p.id) }}" class="btn btn-sm btn-primary" title="查看详情"><i class="fas fa-eye"></i></a>
+                        <a href="{{ url_for('patients.patient_detail', id=p.id) }}" class="btn btn-sm btn-primary" style="margin-right:4px;"><i class="fas fa-eye"></i></a>
+                        <a href="{{ url_for('patients.edit_patient', id=p.id) }}" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-edit"></i> 编辑
+                        </a>
+                        {% if current_user.role in ['admin', 'doctor'] %}
+                        <form method="POST" action="{{ url_for('patients.delete_patient', id=p.id) }}" style="display:inline">
+                            <button type="submit" class="btn btn-sm btn-danger" data-confirm-delete="确定要删除患者「{{ p.name }}」吗？该患者的指标和诊断记录也将被删除。">
+                                <i class="fas fa-trash-alt"></i> 删除
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination and pagination.pages > 1 %}
+    <div class="card-footer">
+        <div class="pagination">
+            {% if pagination.has_prev %}
+            <a href="{{ url_for('patients.patient_list', page=pagination.prev_num, name=name, age_min=age_min, age_max=age_max, disease=disease) }}">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+            {% else %}
+            <span class="disabled"><i class="fas fa-chevron-left"></i></span>
+            {% endif %}
+
+            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if page_num == pagination.page %}
+                    <span class="active">{{ page_num }}</span>
+                    {% else %}
+                    <a href="{{ url_for('patients.patient_list', page=page_num, name=name, age_min=age_min, age_max=age_max, disease=disease) }}">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                <span>...</span>
+                {% endif %}
+            {% endfor %}
+
+            {% if pagination.has_next %}
+            <a href="{{ url_for('patients.patient_list', page=pagination.next_num, name=name, age_min=age_min, age_max=age_max, disease=disease) }}">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+            {% else %}
+            <span class="disabled"><i class="fas fa-chevron-right"></i></span>
+            {% endif %}
+        </div>
+        <div class="pagination-info">
+            共 {{ pagination.total }} 条记录，第 {{ pagination.page }}/{{ pagination.pages }} 页
+            {% if pagination.pages > 1 %}
+            <span style="margin-left:12px;">跳转到 
+                <input type="number" id="jumpPage" min="1" max="{{ pagination.pages }}" value="{{ pagination.page }}" 
+                    style="width:50px;height:24px;text-align:center;border:1px solid #e2e8f0;border-radius:4px;font-size:12px;">
+                页 
+                <button onclick="jumpToPage()" class="btn btn-sm btn-secondary" style="padding:2px 8px;">确定</button>
+            </span>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-user-injured"></i>
+        <h3>暂无患者数据</h3>
+        <p>请添加新患者或导入数据</p>
+        <a href="{{ url_for('patients.add_patient') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> 新增患者
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function doSearch() {
+    var name = document.getElementById('searchName').value;
+    var ageMin = document.getElementById('searchAgeMin').value;
+    var ageMax = document.getElementById('searchAgeMax').value;
+    var disease = document.getElementById('searchDisease').value;
+    var params = new URLSearchParams();
+    if (name) params.set('name', name);
+    if (ageMin) params.set('age_min', ageMin);
+    if (ageMax) params.set('age_max', ageMax);
+    if (disease) params.set('disease', disease);
+    params.set('page', '1');
+    window.location.href = '{{ url_for("patients.patient_list") }}?' + params.toString();
+}
+function clearSearch() {
+    window.location.href = '{{ url_for("patients.patient_list") }}';
+}
+function jumpToPage() {
+    var page = document.getElementById('jumpPage').value;
+    var params = new URLSearchParams(window.location.search);
+    params.set('page', page);
+    window.location.href = '{{ url_for("patients.patient_list") }}?' + params.toString();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}仪表盘 - 心内科疾病分析系统{% endblock %}
+{% block breadcrumb %}仪表盘{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-tachometer-alt"></i> 仪表盘</h1>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-row">
+    <div class="stat-card blue">
+        <div class="stat-icon"><i class="fas fa-user-injured"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_patients or 0 }}</div>
+            <div class="stat-label">患者总数</div>
+        </div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_indicators or 0 }}</div>
+            <div class="stat-label">指标记录</div>
+        </div>
+    </div>
+    <div class="stat-card orange">
+        <div class="stat-icon"><i class="fas fa-stethoscope"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_diagnoses or 0 }}</div>
+            <div class="stat-label">诊断记录</div>
+        </div>
+    </div>
+    <div class="stat-card red">
+        <div class="stat-icon"><i class="fas fa-disease"></i></div>
+        <div class="stat-info">
+            <div class="stat-value">{{ disease_types_count or 0 }}</div>
+            <div class="stat-label">疾病种类</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="two-col-grid">
+    <div class="chart-card">
+        <div class="chart-header"><i class="fas fa-chart-bar"></i> 疾病分布</div>
+        <div class="chart-body">
+            <div id="diseaseChart" class="echarts-container"></div>
+        </div>
+    </div>
+    <div class="chart-card">
+        <div class="chart-header"><i class="fas fa-chart-pie"></i> 性别占比</div>
+        <div class="chart-body">
+            <div id="genderChart" class="echarts-container"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Patients Table -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-clock"></i> 最近患者</h3>
+        <a href="{{ url_for('patients.patient_list') }}" class="btn btn-sm btn-secondary">查看全部</a>
+    </div>
+    {% if recent_patients %}
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>姓名</th>
+                    <th>性别</th>
+                    <th>年龄</th>
+                    <th>联系电话</th>
+                    <th>入院日期</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in recent_patients %}
+                <tr>
+                    <td class="mono">{{ p.id }}</td>
+                    <td>{{ p.name }}</td>
+                    <td>
+                        {% if p.gender == 1 %}
+                        <span class="badge badge-blue">男</span>
+                        {% else %}
+                        <span class="badge badge-red">女</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ p.age }}</td>
+                    <td>{% if p.phone %}{{ p.phone[:3] }}****{{ p.phone[-4:] }}{% else %}-{% endif %}</td>
+                    <td>{{ p.admission_date.strftime('%Y-%m-%d') if p.admission_date else '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-user-injured"></i>
+        <h3>暂无患者数据</h3>
+        <p>请先导入数据或添加患者</p>
+        <a href="{{ url_for('patients.add_patient') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> 新增患者
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

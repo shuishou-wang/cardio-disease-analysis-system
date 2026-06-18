@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}编辑诊断 - 心内科疾病分析系统{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('diagnosis.diagnosis_list') }}">疾病诊断</a> / 编辑诊断{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-edit"></i> 编辑疾病诊断</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('diagnosis.edit_diagnosis', id=diagnosis.id) }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="patient_id">患者 <span class="required">*</span></label>
+                    <select id="patient_id" name="patient_id" class="form-control" required>
+                        {% for p in patients %}
+                        <option value="{{ p.id }}" {{ 'selected' if p.id == diagnosis.patient_id }}>{{ p.name }} (ID: {{ p.id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="disease_type">疾病类型 <span class="required">*</span></label>
+                    <select id="disease_type" name="disease_type" class="form-control" required>
+                        <option value="高血压" {{ 'selected' if diagnosis.disease_type == '高血压' }}>高血压</option>
+                        <option value="冠心病" {{ 'selected' if diagnosis.disease_type == '冠心病' }}>冠心病</option>
+                        <option value="心律失常" {{ 'selected' if diagnosis.disease_type == '心律失常' }}>心律失常</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="diagnosis_date">诊断日期</label>
+                    <input type="date" id="diagnosis_date" name="diagnosis_date" class="form-control"
+                           value="{{ diagnosis.diagnosis_date.strftime('%Y-%m-%d') if diagnosis.diagnosis_date else '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="severity">病情程度</label>
+                    <select id="severity" name="severity" class="form-control">
+                        <option value="">请选择</option>
+                        <option value="轻度" {{ 'selected' if diagnosis.severity == '轻度' }}>轻度</option>
+                        <option value="中度" {{ 'selected' if diagnosis.severity == '中度' }}>中度</option>
+                        <option value="重度" {{ 'selected' if diagnosis.severity == '重度' }}>重度</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="treatment_plan">治疗方案</label>
+                <textarea id="treatment_plan" name="treatment_plan" class="form-control" rows="4">{{ diagnosis.treatment_plan or '' }}</textarea>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> 保存
+                </button>
+                <a href="{{ url_for('diagnosis.diagnosis_list') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> 取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

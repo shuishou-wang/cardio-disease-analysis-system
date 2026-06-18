@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}患者详情 - 心内科疾病分析系统{% endblock %}
+{% block breadcrumb %}患者详情{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-user"></i> {{ patient.name }} 的诊疗详情</h1>
+    <div>
+        <a href="{{ url_for('patients.patient_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+<!-- 基本信息 -->
+<div class="card mb-3">
+    <div class="card-header">
+        <h3><i class="fas fa-id-card"></i> 基本信息</h3>
+    </div>
+    <div class="card-body">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+            <div><strong>患者ID：</strong>{{ patient.id }}</div>
+            <div><strong>姓名：</strong>{{ patient.name }}</div>
+            <div><strong>性别：</strong>{% if patient.gender == 1 %}男{% else %}女{% endif %}</div>
+            <div><strong>年龄：</strong>{{ patient.age }}岁</div>
+            <div><strong>电话：</strong>{% if patient.phone %}{{ patient.phone[:3] }}****{{ patient.phone[-4:] }}{% else %}-{% endif %}</div>
+            <div><strong>入院日期：</strong>{{ patient.admission_date.strftime('%Y-%m-%d') if patient.admission_date else '-' }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- 异常告警 -->
+{% if alerts %}
+<div class="card mb-3" style="border-left:4px solid #e53e3e;">
+    <div class="card-header" style="background:#fed7d7;">
+        <h3 style="color:#9b2c2c;"><i class="fas fa-exclamation-triangle"></i> 异常指标告警</h3>
+    </div>
+    <div class="card-body">
+        {% for alert in alerts %}
+        <p style="color:#9b2c2c;">{{ alert }}</p>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- 临床指标 -->
+<div class="card mb-3">
+    <div class="card-header">
+        <h3><i class="fas fa-clipboard-list"></i> 临床指标</h3>
+    </div>
+    <div class="card-body">
+        {% if indicators %}
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+            <div class="model-metric-card">
+                <div class="metric-label">收缩压</div>
+                <div class="metric-value">{{ indicators.systolic_bp or '-' }} <small>mmHg</small></div>
+            </div>
+            <div class="model-metric-card">
+                <div class="metric-label">舒张压</div>
+                <div class="metric-value">{{ indicators.diastolic_bp or '-' }} <small>mmHg</small></div>
+            </div>
+            <div class="model-metric-card">
+                <div class="metric-label">心率</div>
+                <div class="metric-value">{{ indicators.heart_rate or '-' }} <small>次/分</small></div>
+            </div>
+            <div class="model-metric-card">
+                <div class="metric-label">胆固醇</div>
+                <div class="metric-value">{{ indicators.cholesterol or '-' }} <small>mg/dL</small></div>
+            </div>
+            <div class="model-metric-card">
+                <div class="metric-label">最大心率</div>
+                <div class="metric-value">{{ indicators.thalach or '-' }} <small>次/分</small></div>
+            </div>
+            <div class="model-metric-card">
+                <div class="metric-label">ST段压低</div>
+                <div class="metric-value">{{ indicators.oldpeak or '-' }}</div>
+            </div>
+        </div>
+        {% else %}
+        <p style="color:#a0aec0;">暂无临床指标数据</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 诊断记录 -->
+<div class="card mb-3">
+    <div class="card-header">
+        <h3><i class="fas fa-stethoscope"></i> 诊断记录</h3>
+    </div>
+    <div class="card-body">
+        {% if diagnoses %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>疾病类型</th>
+                    <th>诊断日期</th>
+                    <th>严重程度</th>
+                    <th>治疗方案</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in diagnoses %}
+                <tr>
+                    <td><span class="badge badge-orange">{{ d.disease_type }}</span></td>
+                    <td>{{ d.diagnosis_date.strftime('%Y-%m-%d') if d.diagnosis_date else '-' }}</td>
+                    <td>{{ d.severity or '-' }}</td>
+                    <td>{{ d.treatment_plan or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color:#a0aec0;">暂无诊断记录</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

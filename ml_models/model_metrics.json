@@ -1,0 +1,82 @@
+{
+  "heart_disease": {
+    "logistic_regression": {
+      "accuracy": 0.6981,
+      "precision": 0.6871,
+      "recall": 0.7481,
+      "f1_score": 0.7163
+    },
+    "decision_tree": {
+      "accuracy": 0.9396,
+      "precision": 0.9612,
+      "recall": 0.9185,
+      "f1_score": 0.9394
+    },
+    "random_forest": {
+      "accuracy": 0.9547,
+      "precision": 0.9624,
+      "recall": 0.9481,
+      "f1_score": 0.9552
+    }
+  },
+  "hypertension": {
+    "logistic_regression": {
+      "accuracy": 0.6981,
+      "precision": 0.62,
+      "recall": 0.337,
+      "f1_score": 0.4366
+    },
+    "decision_tree": {
+      "accuracy": 0.9509,
+      "precision": 0.9158,
+      "recall": 0.9457,
+      "f1_score": 0.9305
+    },
+    "random_forest": {
+      "accuracy": 0.9358,
+      "precision": 0.9412,
+      "recall": 0.8696,
+      "f1_score": 0.904
+    }
+  },
+  "coronary": {
+    "logistic_regression": {
+      "accuracy": 0.7434,
+      "precision": 0.6552,
+      "recall": 0.2468,
+      "f1_score": 0.3585
+    },
+    "decision_tree": {
+      "accuracy": 0.917,
+      "precision": 0.9104,
+      "recall": 0.7922,
+      "f1_score": 0.8472
+    },
+    "random_forest": {
+      "accuracy": 0.9283,
+      "precision": 1.0,
+      "recall": 0.7532,
+      "f1_score": 0.8593
+    }
+  },
+  "arrhythmia": {
+    "logistic_regression": {
+      "accuracy": 0.5887,
+      "precision": 0.6038,
+      "recall": 0.6761,
+      "f1_score": 0.6379
+    },
+    "decision_tree": {
+      "accuracy": 0.8981,
+      "precision": 0.9259,
+      "recall": 0.8803,
+      "f1_score": 0.9025
+    },
+    "random_forest": {
+      "accuracy": 0.9057,
+      "precision": 0.927,
+      "recall": 0.8944,
+      "f1_score": 0.9104
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}诊疗指标 - 心内科疾病分析系统{% endblock %}
+{% block breadcrumb %}诊疗指标{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-clipboard-list"></i> 诊疗指标</h1>
+    <a href="{{ url_for('indicators.add_indicator') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> 新增指标
+    </a>
+</div>
+
+<div class="card">
+    {% if records and records|length > 0 %}
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>患者姓名</th>
+                    <th>收缩压</th>
+                    <th>舒张压</th>
+                    <th>心率</th>
+                    <th>胆固醇</th>
+                    <th>最大心率</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for indicator, patient in records %}
+                <tr>
+                    <td class="mono">{{ indicator.id }}</td>
+                    <td>{{ patient.name }}</td>
+                    <td class="mono">{{ indicator.systolic_bp or '-' }}</td>
+                    <td class="mono">{{ indicator.diastolic_bp or '-' }}</td>
+                    <td class="mono">{{ indicator.heart_rate or '-' }}</td>
+                    <td class="mono">{{ indicator.cholesterol or '-' }}</td>
+                    <td class="mono">{{ indicator.thalach or '-' }}</td>
+                    <td class="actions">
+                        <a href="{{ url_for('indicators.edit_indicator', id=indicator.id) }}" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-edit"></i> 编辑
+                        </a>
+                        <form method="POST" action="{{ url_for('indicators.delete_indicator', id=indicator.id) }}" style="display:inline">
+                            <button type="submit" class="btn btn-sm btn-danger" data-confirm-delete="确定要删除该指标记录吗？">
+                                <i class="fas fa-trash-alt"></i> 删除
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if pagination and pagination.pages > 1 %}
+    <div class="card-footer">
+        <div class="pagination">
+            {% if pagination.has_prev %}
+            <a href="{{ url_for('indicators.indicator_list', page=pagination.prev_num) }}"><i class="fas fa-chevron-left"></i></a>
+            {% else %}
+            <span class="disabled"><i class="fas fa-chevron-left"></i></span>
+            {% endif %}
+            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if page_num == pagination.page %}
+                    <span class="active">{{ page_num }}</span>
+                    {% else %}
+                    <a href="{{ url_for('indicators.indicator_list', page=page_num) }}">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                <span>...</span>
+                {% endif %}
+            {% endfor %}
+            {% if pagination.has_next %}
+            <a href="{{ url_for('indicators.indicator_list', page=pagination.next_num) }}"><i class="fas fa-chevron-right"></i></a>
+            {% else %}
+            <span class="disabled"><i class="fas fa-chevron-right"></i></span>
+            {% endif %}
+        </div>
+        <div class="pagination-info">共 {{ pagination.total }} 条记录，第 {{ pagination.page }}/{{ pagination.pages }} 页</div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-clipboard-list"></i>
+        <h3>暂无诊疗指标数据</h3>
+        <p>请添加新的诊疗指标记录</p>
+        <a href="{{ url_for('indicators.add_indicator') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> 新增指标
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

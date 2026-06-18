@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}编辑指标 - 心内科疾病分析系统{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('indicators.indicator_list') }}">诊疗指标</a> / 编辑指标{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-edit"></i> 编辑诊疗指标</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('indicators.edit_indicator', id=indicator.id) }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="patient_id">患者 <span class="required">*</span></label>
+                    <select id="patient_id" name="patient_id" class="form-control" required>
+                        {% for p in patients %}
+                        <option value="{{ p.id }}" {{ 'selected' if p.id == indicator.patient_id }}>{{ p.name }} (ID: {{ p.id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <h3 style="margin: 20px 0 12px; color: #4a5568;">生命体征</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="systolic_bp">收缩压 (mmHg)</label>
+                    <input type="number" id="systolic_bp" name="systolic_bp" class="form-control" value="{{ indicator.systolic_bp or '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="diastolic_bp">舒张压 (mmHg)</label>
+                    <input type="number" id="diastolic_bp" name="diastolic_bp" class="form-control" value="{{ indicator.diastolic_bp or '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="heart_rate">心率 (次/分)</label>
+                    <input type="number" id="heart_rate" name="heart_rate" class="form-control" value="{{ indicator.heart_rate or '' }}">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cholesterol">总胆固醇 (mmol/L)</label>
+                    <input type="number" step="0.01" id="cholesterol" name="cholesterol" class="form-control" value="{{ indicator.cholesterol or '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="thalach">最大心率 (次/分)</label>
+                    <input type="number" id="thalach" name="thalach" class="form-control" value="{{ indicator.thalach or '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="oldpeak">ST段压低</label>
+                    <input type="number" step="0.1" id="oldpeak" name="oldpeak" class="form-control" value="{{ indicator.oldpeak or '' }}">
+                </div>
+            </div>
+
+            <h3 style="margin: 20px 0 12px; color: #4a5568;">检查指标</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="fasting_blood_sugar">空腹血糖>120mg/dl</label>
+                    <select id="fasting_blood_sugar" name="fasting_blood_sugar" class="form-control">
+                        <option value="0" {{ 'selected' if indicator.fasting_blood_sugar == 0 }}>否</option>
+                        <option value="1" {{ 'selected' if indicator.fasting_blood_sugar == 1 }}>是</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ecg_result">静息心电图</label>
+                    <select id="ecg_result" name="ecg_result" class="form-control">
+                        <option value="0" {{ 'selected' if indicator.ecg_result == 0 }}>正常</option>
+                        <option value="1" {{ 'selected' if indicator.ecg_result == 1 }}>ST-T波异常</option>
+                        <option value="2" {{ 'selected' if indicator.ecg_result == 2 }}>左心室肥大</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="exang">运动诱发心绞痛</label>
+                    <select id="exang" name="exang" class="form-control">
+                        <option value="0" {{ 'selected' if indicator.exang == 0 }}>否</option>
+                        <option value="1" {{ 'selected' if indicator.exang == 1 }}>是</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="smoking_history">吸烟史</label>
+                    <select id="smoking_history" name="smoking_history" class="form-control">
+                        <option value="0" {{ 'selected' if indicator.smoking_history == 0 }}>无</option>
+                        <option value="1" {{ 'selected' if indicator.smoking_history == 1 }}>有</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="family_history">家族心血管病史</label>
+                    <select id="family_history" name="family_history" class="form-control">
+                        <option value="0" {{ 'selected' if indicator.family_history == 0 }}>无</option>
+                        <option value="1" {{ 'selected' if indicator.family_history == 1 }}>有</option>
+                    </select>
+                </div>
+                <div class="form-group"></div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> 保存
+                </button>
+                <a href="{{ url_for('indicators.indicator_list') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> 取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

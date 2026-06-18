@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}模型评估报告 - 心内科疾病分析系统{% endblock %}
+{% block breadcrumb %}模型评估报告{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-chart-line"></i> 模型评估报告</h1>
+</div>
+
+<div class="stats-row" style="margin-bottom:20px;">
+    <div class="stat-card blue"><div class="stat-icon"><i class="fas fa-brain"></i></div><div class="stat-info"><div class="stat-value">3</div><div class="stat-label">疾病类型</div></div></div>
+    <div class="stat-card green"><div class="stat-icon"><i class="fas fa-robot"></i></div><div class="stat-info"><div class="stat-value">9</div><div class="stat-label">训练模型</div></div></div>
+    <div class="stat-card orange"><div class="stat-icon"><i class="fas fa-database"></i></div><div class="stat-info"><div class="stat-value">80/20</div><div class="stat-label">训练/测试比</div></div></div>
+    <div class="stat-card red"><div class="stat-icon"><i class="fas fa-chart-bar"></i></div><div class="stat-info"><div class="stat-value" id="bestAccuracy">--</div><div class="stat-label">最佳准确率</div></div></div>
+</div>
+
+<div class="charts-grid">
+    <div class="chart-card"><div class="chart-header"><i class="fas fa-chart-bar"></i> 高血压模型对比</div><div class="chart-body"><div id="hypertensionChart" class="echarts-container"></div></div></div>
+    <div class="chart-card"><div class="chart-header"><i class="fas fa-chart-bar"></i> 冠心病模型对比</div><div class="chart-body"><div id="coronaryChart" class="echarts-container"></div></div></div>
+    <div class="chart-card"><div class="chart-header"><i class="fas fa-chart-bar"></i> 心律失常模型对比</div><div class="chart-body"><div id="arrhythmiaChart" class="echarts-container"></div></div></div>
+    <div class="chart-card"><div class="chart-header"><i class="fas fa-chart-pie"></i> 最佳模型准确率</div><div class="chart-body"><div id="bestModelPie" class="echarts-container"></div></div></div>
+</div>
+
+<div class="card" style="margin-top:20px;"><div class="card-header"><h3><i class="fas fa-table"></i> 模型评估详细指标</h3></div><div class="table-container"><table class="data-table"><thead><tr><th>疾病类型</th><th>模型</th><th>准确率</th><th>精确率</th><th>召回率</th><th>模型状态</th></tr></thead><tbody id="metricsTableBody"><tr><td colspan="6" style="text-align:center;">加载中...</td></tr></tbody></table></div></div>
+
+<div class="card" style="margin-top:20px;"><div class="card-header"><h3><i class="fas fa-lightbulb"></i> 模型训练结论</h3></div><div style="padding:20px;line-height:1.8;color:#4a5568;"><p><strong>1. 数据预处理：</strong>StandardScaler标准化13个临床特征，80/20训练测试划分，随机种子42保证可复现。</p><p><strong>2. 模型选型：</strong>逻辑回归、决策树、随机森林三种经典分类模型，兼顾可解释性与准确性。</p><p><strong>3. 特征说明：</strong>年龄、性别、胸痛类型、静息血压、胆固醇、空腹血糖、静息心电图、最大心率、运动心绞痛、ST段压低、斜率、主要血管数、地中海贫血等13项。</p><p><strong>4. 评估指标：</strong>准确率、精确率、召回率三维度评估，全面衡量模型性能。</p><p><strong>5. 临床意义：</strong>模型可辅助医生进行心内科疾病早期风险筛查，为临床诊疗决策提供数据参考，但最终诊断需结合医生专业判断。</p></div></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/prediction/model-info')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            console.log('Model data:', data);
+            renderCharts(data);
+            renderTable(data);
+        })
+        .catch(function(err) {
+            console.error('Failed:', err);
+        });
+});
+
+function renderCharts(data) {
+    var diseases = {
+        'hypertension': { name: '高血压', chartId: 'hypertensionChart' },
+        'coronary': { name: '冠心病', chartId: 'coronaryChart' },
+        'arrhythmia': { name: '心律失常', chartId: 'arrhythmiaChart' }
+    };
+    var mNames = ['逻辑回归', '决策树', '随机森林'];
+    var mKeys = ['logistic_regression', 'decision_tree', 'random_forest'];
+    var best = 0;
+
+    for (var d in diseases) {
+        var c = echarts.init(document.getElementById(diseases[d].chartId));
+        var met = data[d] || {};
+        var a = [], p = [], r = [];
+        mKeys.forEach(function(k) {
+            var m = met[k] || {};
+            a.push((m.accuracy || 0) * 100);
+            p.push((m.precision || 0) * 100);
+            r.push((m.recall || 0) * 100);
+            if ((m.accuracy || 0) > best) best = m.accuracy;
+        });
+        c.setOption({
+            tooltip: { trigger: 'axis' },
+            legend: { data: ['准确率', '精确率', '召回率'], bottom: 0 },
+            grid: { left: '3%', right: '4%', bottom: '15%', top: '10%', containLabel: true },
+            xAxis: { type: 'category', data: mNames },
+            yAxis: { type: 'value', min: 0, max: 100, axisLabel: { formatter: '{value}%' } },
+            series: [
+                { name: '准确率', type: 'bar', data: a, itemStyle: { color: '#2b6cb0' } },
+                { name: '精确率', type: 'bar', data: p, itemStyle: { color: '#38a169' } },
+                { name: '召回率', type: 'bar', data: r, itemStyle: { color: '#dd6b20' } }
+            ]
+        });
+    }
+
+    document.getElementById('bestAccuracy').textContent = (best * 100).toFixed(1) + '%';
+
+    var pc = echarts.init(document.getElementById('bestModelPie'));
+    var pd = [];
+    for (var dd in diseases) {
+        var mm = (data[dd] && data[dd].random_forest) || {};
+        pd.push({ name: diseases[dd].name, value: parseFloat(((mm.accuracy || 0) * 100).toFixed(1)) });
+    }
+    pc.setOption({
+        tooltip: { trigger: 'item', formatter: '{b}: {c}%' },
+        series: [{
+            type: 'pie', radius: ['40%', '65%'],
+            data: pd.map(function(it, i) {
+                return { name: it.name, value: it.value, itemStyle: { color: ['#e53e3e', '#2b6cb0', '#38a169'][i] } };
+            }),
+            label: { formatter: function(p) { return p.name + '\n' + p.value + '%'; }, fontSize: 13 }
+        }]
+    });
+}
+
+function renderTable(data) {
+    var tb = document.getElementById('metricsTableBody');
+    var ds = { 'hypertension': '高血压', 'coronary': '冠心病', 'arrhythmia': '心律失常' };
+    var ms = { 'logistic_regression': '逻辑回归', 'decision_tree': '决策树', 'random_forest': '随机森林' };
+    var h = '';
+    for (var d in ds) {
+        for (var m in ms) {
+            var met = (data[d] && data[d][m]) || {};
+            var ld = (data[d] && data[d].model_loaded) ? true : false;
+            var ac = ((met.accuracy || 0) * 100).toFixed(1);
+            var pr = ((met.precision || 0) * 100).toFixed(1);
+            var rc = ((met.recall || 0) * 100).toFixed(1);
+            var st = ld ? '<span class="badge badge-green">已加载</span>' : '<span class="badge badge-orange">规则预测</span>';
+            h += '<tr><td>' + ds[d] + '</td><td>' + ms[m] + '</td><td>' + ac + '%</td><td>' + pr + '%</td><td>' + rc + '%</td><td>' + st + '</td></tr>';
+        }
+    }
+    tb.innerHTML = h;
+}
+</script>
+{% endblock %}
